@@ -1,0 +1,12 @@
+const simbolos=["🎮","🕹️","👾","🚀","🏆","⭐","💎","🎲"];
+const tabuleiro=document.querySelector("#tabuleiro"), movEl=document.querySelector("#movimentos"), tempoEl=document.querySelector("#tempo"), paresEl=document.querySelector("#pares"), msg=document.querySelector("#mensagem");
+let primeira=null,segunda=null,bloqueado=false,movimentos=0,pares=0,segundos=0,intervalo=null,iniciou=false;
+function embaralhar(lista){const a=[...lista];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function tempoFormatado(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
+function iniciarTempo(){if(iniciou)return;iniciou=true;intervalo=setInterval(()=>{segundos++;tempoEl.textContent=tempoFormatado(segundos);},1000);}
+function criarTabuleiro(){tabuleiro.innerHTML="";embaralhar([...simbolos,...simbolos]).forEach((s,i)=>{const c=document.createElement("button");c.type="button";c.className="carta";c.textContent="?";c.dataset.simbolo=s;c.setAttribute("aria-label",`Carta ${i+1} fechada`);c.addEventListener("click",()=>virar(c));tabuleiro.appendChild(c);});}
+function limpar(){primeira=null;segunda=null;bloqueado=false;}
+function virar(c){if(bloqueado||c===primeira||c.classList.contains("encontrada"))return;iniciarTempo();c.textContent=c.dataset.simbolo;c.classList.add("revelada");if(!primeira){primeira=c;return;}segunda=c;movimentos++;movEl.textContent=movimentos;verificar();}
+function verificar(){if(primeira.dataset.simbolo===segunda.dataset.simbolo){primeira.classList.add("encontrada");segunda.classList.add("encontrada");primeira.disabled=true;segunda.disabled=true;pares++;paresEl.textContent=`${pares}/8`;msg.textContent="Par encontrado!";limpar();if(pares===simbolos.length){clearInterval(intervalo);msg.textContent=`Você venceu em ${movimentos} movimentos e ${tempoFormatado(segundos)}!`;}return;}bloqueado=true;msg.textContent="Não foi dessa vez. Tente novamente!";setTimeout(()=>{primeira.textContent="?";segunda.textContent="?";primeira.classList.remove("revelada");segunda.classList.remove("revelada");limpar();},850);}
+function reiniciar(){clearInterval(intervalo);primeira=null;segunda=null;bloqueado=false;movimentos=0;pares=0;segundos=0;iniciou=false;movEl.textContent="0";paresEl.textContent="0/8";tempoEl.textContent="00:00";msg.textContent="Clique em duas cartas para encontrar um par.";criarTabuleiro();}
+document.querySelector("#reiniciar").addEventListener("click",reiniciar);reiniciar();
